@@ -71,6 +71,7 @@ php bin/magento module:disable Magento_TwoFactorAuth Magento_AdminAdobeImsTwoFac
 php bin/magento config:set catalog/search/engine opensearch
 php bin/magento indexer:set-mode schedule
 php bin/magento app:config:dump
+php -d memory_limit=2G bin/magento setup:static-content:deploy -f en_US
 php bin/magento indexer:reindex
 php bin/magento cache:flush
 
