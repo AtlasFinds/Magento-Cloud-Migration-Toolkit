@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  toolkit-quality:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: toolkit
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: json, mbstring, pdo, pdo_mysql, zip
+          coverage: none
+
+      - name: Validate composer.json
+        run: composer validate --strict
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Run PHPStan static analysis
+        run: vendor/bin/phpstan analyse --memory-limit=512M
+
+      - name: Run PHPUnit unit test suite
+        run: vendor/bin/phpunit --testsuite Unit
+
+      - name: Validate fictional fixture JSON files
+        working-directory: .
+        run: |
+          jq empty fixtures/data/catalog.json
+          jq empty fixtures/data/customers.json
+          jq empty fixtures/data/orders.json

@@ -1,0 +1,37 @@
+{
+  "name": "mcmt/magento-cloud-migration-toolkit",
+  "description": "Standalone assessment, readiness audit, data reconciliation, and smoke validation CLI for Magento 2 to Adobe Commerce Cloud migrations.",
+  "type": "project",
+  "license": "MIT",
+  "require": {
+    "php": "^8.3",
+    "ext-json": "*",
+    "ext-pdo": "*",
+    "guzzlehttp/guzzle": "^7.9",
+    "symfony/console": "^7.1"
+  },
+  "require-dev": {
+    "phpstan/phpstan": "^2.1",
+    "phpunit/phpunit": "^11.4"
+  },
+  "autoload": {
+    "psr-4": {
+      "Mcmt\\Toolkit\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Mcmt\\Toolkit\\Tests\\": "tests/"
+    }
+  },
+  "bin": [
+    "bin/migrate-toolkit"
+  ],
+  "scripts": {
+    "test": "phpunit",
+    "stan": "phpstan analyse --memory-limit=512M"
+  },
+  "config": {
+    "sort-packages": true
+  }
+}

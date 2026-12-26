@@ -1,0 +1,96 @@
+{
+  "categories": [
+    {
+      "code": "cloud-ready-gear",
+      "name": "Cloud Ready Gear",
+      "url_key": "cloud-ready-gear"
+    },
+    {
+      "code": "migration-essentials",
+      "name": "Migration Essentials",
+      "url_key": "migration-essentials"
+    }
+  ],
+  "products": [
+    {
+      "sku": "MCMT-001",
+      "name": "Nimbus Mechanical Keyboard",
+      "price": 149.00,
+      "weight": 1.1,
+      "qty": 45,
+      "category": "cloud-ready-gear"
+    },
+    {
+      "sku": "MCMT-002",
+      "name": "Stratus Ergonomic Mouse",
+      "price": 79.50,
+      "weight": 0.3,
+      "qty": 82,
+      "category": "cloud-ready-gear"
+    },
+    {
+      "sku": "MCMT-003",
+      "name": "Galera Cluster Mug",
+      "price": 18.00,
+      "weight": 0.4,
+      "qty": 150,
+      "category": "migration-essentials"
+    },
+    {
+      "sku": "MCMT-004",
+      "name": "Redis Cache Thermal Bottle",
+      "price": 32.00,
+      "weight": 0.5,
+      "qty": 60,
+      "category": "migration-essentials"
+    },
+    {
+      "sku": "MCMT-005",
+      "name": "OpenSearch Indexer Notebook",
+      "price": 14.50,
+      "weight": 0.25,
+      "qty": 200,
+      "category": "migration-essentials"
+    },
+    {
+      "sku": "MCMT-006",
+      "name": "Zero-Downtime Desk Mat",
+      "price": 44.00,
+      "weight": 0.8,
+      "qty": 38,
+      "category": "cloud-ready-gear"
+    },
+    {
+      "sku": "MCMT-007",
+      "name": "Composer Lock USB-C Hub",
+      "price": 64.99,
+      "weight": 0.2,
+      "qty": 54,
+      "category": "cloud-ready-gear"
+    },
+    {
+      "sku": "MCMT-008",
+      "name": "Split Config Hoodie",
+      "price": 58.00,
+      "weight": 0.7,
+      "qty": 27,
+      "category": "migration-essentials"
+    },
+    {
+      "sku": "MCMT-009",
+      "name": "Immutable Build Laptop Stand",
+      "price": 89.00,
+      "weight": 1.4,
+      "qty": 19,
+      "category": "cloud-ready-gear"
+    },
+    {
+      "sku": "MCMT-010",
+      "name": "Cutover Checklist Sticker Pack",
+      "price": 9.99,
+      "weight": 0.05,
+      "qty": 310,
+      "category": "migration-essentials"
+    }
+  ]
+}

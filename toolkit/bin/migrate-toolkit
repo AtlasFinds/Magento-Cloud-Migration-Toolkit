@@ -1,0 +1,41 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Mcmt\Toolkit\Command\AuditAllCommand;
+use Mcmt\Toolkit\Command\AuditCodeCommand;
+use Mcmt\Toolkit\Command\AuditInfraCommand;
+use Mcmt\Toolkit\Command\SnapshotCaptureCommand;
+use Mcmt\Toolkit\Command\SnapshotDiffCommand;
+use Mcmt\Toolkit\Command\ValidateSmokeCommand;
+use Symfony\Component\Console\Application;
+
+$autoloadPaths = [
+    __DIR__ . '/../vendor/autoload.php',
+    __DIR__ . '/../../../autoload.php',
+];
+
+$loaded = false;
+foreach ($autoloadPaths as $path) {
+    if (is_file($path)) {
+        require $path;
+        $loaded = true;
+        break;
+    }
+}
+
+if (!$loaded) {
+    fwrite(STDERR, "Composer autoload.php not found. Run 'composer install' inside toolkit/ or 'make toolkit-install'.\n");
+    exit(1);
+}
+
+$app = new Application('Magento Cloud Migration Toolkit', '1.0.0');
+$app->add(new AuditAllCommand());
+$app->add(new AuditCodeCommand());
+$app->add(new AuditInfraCommand());
+$app->add(new SnapshotCaptureCommand());
+$app->add(new SnapshotDiffCommand());
+$app->add(new ValidateSmokeCommand());
+
+$app->run();

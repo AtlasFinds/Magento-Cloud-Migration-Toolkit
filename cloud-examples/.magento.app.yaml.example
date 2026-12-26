@@ -1,0 +1,69 @@
+# ILLUSTRATIVE EXAMPLE ONLY — NOT VERIFIED AGAINST A LIVE ADOBE COMMERCE CLOUD ENVIRONMENT.
+# Refer to official Adobe Commerce on Cloud Infrastructure documentation before deploying.
+
+name: mymagento
+type: php:8.3
+
+dependencies:
+  php:
+    composer/composer: '^2'
+
+runtime:
+  extensions:
+    - xsl
+    - sodium
+    - redis
+
+disk: 5120
+
+relationships:
+  database: "mysql:mysql"
+  redis: "redis:redis"
+  opensearch: "opensearch:opensearch"
+
+web:
+  locations:
+    "/":
+      root: "pub"
+      passthru: "/index.php"
+      index:
+        - index.php
+      expires: -1
+      scripts: true
+      allow: false
+    "/media":
+      root: "pub/media"
+      allow: true
+      scripts: false
+      passthru: "/get.php"
+    "/static":
+      root: "pub/static"
+      allow: true
+      scripts: false
+      passthru: "/static.php"
+
+# Only these paths are writable at runtime; all other directories (app/, vendor/, pub/static/) are read-only.
+mounts:
+  "var": "shared:files/var"
+  "app/etc": "shared:files/etc"
+  "pub/media": "shared:files/media"
+  "pub/static": "shared:files/static"
+
+# Build / deploy / post_deploy hooks in licensed environments typically invoke Adobe's Cloud tooling.
+# Left as illustrative placeholders because this repo does not assume a paid Adobe Commerce Cloud license.
+hooks:
+  build: |
+    set -e
+    # Example placeholder: compile DI and generate static assets during build phase
+    # using split configuration from app/etc/config.php (no live database access in build).
+  deploy: |
+    set -e
+    # Example placeholder: run schema/data upgrades and apply environment configuration.
+  post_deploy: |
+    set -e
+    # Example placeholder: warm caches and verify post-deploy health.
+
+crons:
+  magento:
+    spec: "* * * * *"
+    cmd: "php bin/magento cron:run"

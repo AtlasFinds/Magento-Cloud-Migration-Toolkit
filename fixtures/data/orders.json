@@ -1,0 +1,42 @@
+[
+  {
+    "reference": "DEMO-ORD-001",
+    "customer_email": "elena.vance@example.test",
+    "items": [
+      { "sku": "MCMT-001", "qty": 1 },
+      { "sku": "MCMT-003", "qty": 2 }
+    ]
+  },
+  {
+    "reference": "DEMO-ORD-002",
+    "customer_email": "marcus.chen@example.test",
+    "items": [
+      { "sku": "MCMT-002", "qty": 1 },
+      { "sku": "MCMT-006", "qty": 1 }
+    ]
+  },
+  {
+    "reference": "DEMO-ORD-003",
+    "customer_email": "priya.nair@example.test",
+    "items": [
+      { "sku": "MCMT-007", "qty": 2 },
+      { "sku": "MCMT-010", "qty": 3 }
+    ]
+  },
+  {
+    "reference": "DEMO-ORD-004",
+    "customer_email": "david.okafor@example.test",
+    "items": [
+      { "sku": "MCMT-004", "qty": 1 },
+      { "sku": "MCMT-005", "qty": 2 },
+      { "sku": "MCMT-008", "qty": 1 }
+    ]
+  },
+  {
+    "reference": "DEMO-ORD-005",
+    "customer_email": "sofia.morales@example.test",
+    "items": [
+      { "sku": "MCMT-009", "qty": 1 }
+    ]
+  }
+]

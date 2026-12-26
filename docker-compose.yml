@@ -1,0 +1,159 @@
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: mcmt_nginx
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    volumes:
+      - ./store/src:/var/www/html:delegated
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - php
+    networks:
+      - mcmt_net
+
+  php:
+    build:
+      context: ./docker/php
+      dockerfile: Dockerfile
+    container_name: mcmt_php
+    working_dir: /var/www/html
+    environment:
+      MAGENTO_BASE_URL: ${MAGENTO_BASE_URL:-http://localhost:8080/}
+      MAGENTO_VERSION: ${MAGENTO_VERSION:-2.4.7-p3}
+      MYSQL_HOST: mysql
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-magento}
+      MYSQL_USER: ${MYSQL_USER:-magento}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-magento_local_dev}
+      MAGENTO_ADMIN_FIRSTNAME: ${MAGENTO_ADMIN_FIRSTNAME:-Admin}
+      MAGENTO_ADMIN_LASTNAME: ${MAGENTO_ADMIN_LASTNAME:-Architect}
+      MAGENTO_ADMIN_EMAIL: ${MAGENTO_ADMIN_EMAIL:-admin@example.test}
+      MAGENTO_ADMIN_USER: ${MAGENTO_ADMIN_USER:-admin}
+      MAGENTO_ADMIN_PASSWORD: ${MAGENTO_ADMIN_PASSWORD:-Admin12345!}
+      MAGENTO_BACKEND_FRONTNAME: ${MAGENTO_BACKEND_FRONTNAME:-admin}
+      MAGENTO_REPO_PUBLIC_KEY: ${MAGENTO_REPO_PUBLIC_KEY:-}
+      MAGENTO_REPO_PRIVATE_KEY: ${MAGENTO_REPO_PRIVATE_KEY:-}
+    volumes:
+      - ./store/src:/var/www/html:delegated
+      - ./store/scripts:/opt/store-scripts:ro
+      - ./store/custom-modules:/opt/custom-modules:ro
+      - ./fixtures:/opt/fixtures:ro
+      - ./docker/php/php.ini:/usr/local/etc/php/conf.d/99-magento.ini:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      opensearch:
+        condition: service_healthy
+    networks:
+      - mcmt_net
+
+  mysql:
+    image: mysql:8.0
+    container_name: mcmt_mysql
+    command:
+      - --default-authentication-plugin=mysql_native_password
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --log-bin-trust-function-creators=1
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_local_dev}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-magento}
+      MYSQL_USER: ${MYSQL_USER:-magento}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-magento_local_dev}
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-root_local_dev}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - mcmt_net
+
+  redis:
+    image: redis:7.2-alpine
+    container_name: mcmt_redis
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - mcmt_net
+
+  opensearch:
+    image: opensearchproject/opensearch:2.12.0
+    container_name: mcmt_opensearch
+    environment:
+      - discovery.type=single-node
+      - DISABLE_SECURITY_PLUGIN=true
+      - OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m
+      - bootstrap.memory_lock=true
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    ports:
+      - "${OPENSEARCH_PORT:-9200}:9200"
+    volumes:
+      - opensearch_data:/usr/share/opensearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+    networks:
+      - mcmt_net
+
+  toolkit:
+    build:
+      context: ./docker/toolkit
+      dockerfile: Dockerfile
+    container_name: mcmt_toolkit
+    profiles: ["tools"]
+    working_dir: /opt/toolkit
+    environment:
+      MCMT_STORE_PATH: /workspace/store
+      MCMT_MYSQL_HOST: mysql
+      MCMT_MYSQL_PORT: "3306"
+      MCMT_MYSQL_DATABASE: ${MYSQL_DATABASE:-magento}
+      MCMT_MYSQL_TARGET_DATABASE: ${MYSQL_TARGET_DATABASE:-magento_target}
+      MCMT_MYSQL_USER: ${MYSQL_AUDITOR_USER:-migration_auditor}
+      MCMT_MYSQL_PASSWORD: ${MYSQL_AUDITOR_PASSWORD:-auditor_local_dev}
+      MCMT_REDIS_HOST: redis
+      MCMT_REDIS_PORT: "6379"
+      MCMT_OPENSEARCH_URL: http://opensearch:9200
+      MCMT_STOREFRONT_URL: http://nginx
+      MCMT_STOREFRONT_HOST_HEADER: localhost:${HTTP_PORT:-8080}
+    volumes:
+      - ./toolkit:/opt/toolkit:delegated
+      - ./store/src:/workspace/store:ro
+      - ./reports:/workspace/reports:delegated
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      opensearch:
+        condition: service_healthy
+    networks:
+      - mcmt_net
+
+volumes:
+  mysql_data:
+  redis_data:
+  opensearch_data:
+
+networks:
+  mcmt_net:
+    driver: bridge

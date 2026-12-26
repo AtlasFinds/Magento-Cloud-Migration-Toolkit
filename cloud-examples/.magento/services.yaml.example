@@ -1,0 +1,13 @@
+# ILLUSTRATIVE EXAMPLE ONLY — NOT VERIFIED AGAINST A LIVE ADOBE COMMERCE CLOUD ENVIRONMENT.
+# Refer to official Adobe Commerce on Cloud Infrastructure documentation for exact supported service versions.
+
+mysql:
+  type: mariadb:10.6
+  disk: 5120
+
+redis:
+  type: redis:7.2
+
+opensearch:
+  type: opensearch:2.12
+  disk: 2048
